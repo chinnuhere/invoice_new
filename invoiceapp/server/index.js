@@ -10,6 +10,7 @@ const itemRoutes = require('./routes/items');
 const companyRoutes = require('./routes/company');
 const settingsRoutes = require('./routes/settings');
 const uploadRoutes = require('./routes/upload');
+const mobileRoutes = require('./routes/mobile/authRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -35,6 +36,7 @@ app.use('/api/items', itemRoutes);
 app.use('/api/company', companyRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/mobile', mobileRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
