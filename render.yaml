@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: invoice-web-backend
+    env: node
+    rootDir: invoiceapp/server
+    buildCommand: npm install && npx prisma generate
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
