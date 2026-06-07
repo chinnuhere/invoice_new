@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  firstName String
+  lastName  String?
+  createdAt DateTime  @default(now())
+  company   Company?
+  invoices  Invoice[]
+  customers Customer[]
+  items     Item[]
+  settings  Settings?
+}
+
+model Company {
+  id                  String  @id @default(cuid())
+  userId              String  @unique
+  user                User    @relation(fields: [userId], references: [id])
+  name                String
+  email               String?
+  phone               String?
+  additionalInfo      String?
+  abbreviation        String? @default("TIN")
+  businessNumber      String?
+  address1            String?
+  address2            String?
+  city                String?
+  state               String?
+  zip                 String?
+  country             String?
+  logoUrl             String?
+  signatureUrl        String?
+  paymentInstructions String?
+  paymentQRUrl        String?
+}
+
+model Customer {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  name           String
+  email          String?
+  phone          String?
+  additionalInfo String?
+  tin            String?
+  address1       String?
+  address2       String?
+  city           String?
+  state          String?
+  zip            String?
+  country        String?
+  sameShipping   Boolean   @default(true)
+  invoices       Invoice[]
+  createdAt      DateTime  @default(now())
+}
+
+model Item {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  name          String
+  productCode   String?
+  price         Float         @default(0)
+  description   String?
+  photoUrl      String?
+  saveForFuture Boolean       @default(true)
+  stock         Int?
+  invoiceItems  InvoiceItem[]
+  createdAt     DateTime      @default(now())
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  number      Int
+  type        String        @default("INVOICE")
+  date        DateTime      @default(now())
+  dueDate     DateTime?
+  customerId  String?
+  customer    Customer?     @relation(fields: [customerId], references: [id])
+  items       InvoiceItem[]
+  note        String?
+  taxRate     Float         @default(0)
+  discount    Float         @default(0)
+  subtotal    Float         @default(0)
+  taxAmount   Float         @default(0)
+  total       Float         @default(0)
+  amountDue   Float         @default(0)
+  status      String        @default("DRAFT")
+  mySignature Boolean       @default(false)
+  clientSig   Boolean       @default(false)
+  photos      String[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model InvoiceItem {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  itemId    String?
+  item      Item?    @relation(fields: [itemId], references: [id])
+  name      String
+  price     Float
+  quantity  Float    @default(1)
+  discount  Float    @default(0)
+  lineTotal Float
+}
+
+model Settings {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id])
+  currency       String  @default("INR")
+  currencySymbol String  @default("₹")
+  language       String  @default("en")
+  timezone       String  @default("Asia/Kolkata")
+  dateFormat     String  @default("DD MMM YYYY")
+  passcode       Boolean @default(false)
+  sendMeCopy     Boolean @default(true)
+  dueDays        Int?
+  defaultNote    String?
+  defaultEmail   String?
+  overdueOnDue   Boolean @default(false)
+  overdueAfter3  Boolean @default(false)
+  overdueAfter7  Boolean @default(false)
+  invoiceCounter Int     @default(1)
+}
