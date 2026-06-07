@@ -30,3 +30,11 @@ pnpm-debug.log*
 *.sln
 *.sw?
 .DS_Store
+
+# Flutter
+invoiceapp/mobile/.dart_tool/
+invoiceapp/mobile/.flutter-plugins
+invoiceapp/mobile/.flutter-plugins-dependencies
+invoiceapp/mobile/build/
+invoiceapp/mobile/.packages
+invoiceapp/mobile/pubspec.lock
